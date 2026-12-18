@@ -4,6 +4,8 @@
 
 Reserve inventory without overselling. A Django order system with PostgreSQL row locks, signed payment webhooks and automatic hold expiry.
 
+[Watch the 18-second dashboard walkthrough](docs/tour.mp4) · Captioned MP4 using project screenshots
+
 ![OrderFlow dashboard with fictional demo data](docs/desktop.png)
 
 ## Run the demo
