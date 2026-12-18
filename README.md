@@ -1,6 +1,6 @@
 # OrderFlow
 
-[![Verify](https://github.com/arham2129/orderflow-django/actions/workflows/verify.yml/badge.svg)](https://github.com/arham2129/orderflow-django/actions/workflows/verify.yml) · [Mobile view](docs/mobile.png) · [OpenAPI](docs/openapi.yml) · [Tests](core/test_orders.py)
+[![Verify](https://github.com/arham2129/orderflow/actions/workflows/verify.yml/badge.svg)](https://github.com/arham2129/orderflow/actions/workflows/verify.yml) · [Mobile view](docs/mobile.png) · [OpenAPI](docs/openapi.yml) · [Tests](core/test_orders.py)
 
 Reserve inventory without overselling. A Django order system with PostgreSQL row locks, signed payment webhooks and automatic hold expiry.
 
