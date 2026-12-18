@@ -27,6 +27,15 @@ jobs:
       - run: docker compose config -q
       - run: docker compose up -d --build web worker
       - run: curl -fsSL --retry 15 --retry-all-errors http://127.0.0.1:8422/login/ | grep 'Sign in'
-      - run: docker compose exec -T worker celery -A core.celery:app inspect ping --timeout=10
+      - name: Verify worker and scheduler readiness
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if docker compose exec -T worker test -s /home/demo/celerybeat-schedule &&
+               docker compose exec -T worker celery -A core.celery:app inspect ping --timeout=4; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
       - if: failure()
         run: docker compose logs --tail 80
