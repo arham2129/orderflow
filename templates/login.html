@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section style="max-width:410px;margin:6vh auto"><h1>Sign in</h1><form method="post" class="stack">{% csrf_token %}{{ form.as_p }}<button class="primary">Sign in</button></form>{% if github %}<p><a href="/accounts/github/login/">Continue with GitHub</a></p>{% endif %}</section>{% endblock %}

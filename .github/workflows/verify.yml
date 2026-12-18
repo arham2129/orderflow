@@ -1,0 +1,32 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      db:
+        image: postgres:17
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: orderflow
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
+      - run: pytest -q
+      - run: docker compose config -q
+      - run: docker compose up -d --build web worker
+      - run: curl -fsSL --retry 15 --retry-all-errors http://127.0.0.1:8422/login/ | grep 'Sign in'
+      - run: docker compose exec -T worker celery -A core.celery:app inspect ping --timeout=10
+      - if: failure()
+        run: docker compose logs --tail 80

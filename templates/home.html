@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="split">
+        <div>
+            <h1>Order book</h1>
+        </div>
+        <button class="primary"
+                onclick="document.querySelector('dialog').showModal()">Reserve stock</button>
+    </div>
+    <dialog class="panel"><form class="stack" data-url="/api/orders/"><h2>Reserve for 15 minutes</h2><label>Item and location<select name="stock_id">{% for s in stock %}<option value="{{ s.id }}">{{ s.product.name }} · {{ s.warehouse.name }} · {{ s.available }} left</option>{% endfor %}</select></label><label>Quantity<input required name="quantity" type="number" min="1" value="1"></label><p role="alert"></p><button type="submit" class="primary">Reserve</button> <button type="button" onclick="this.closest('dialog').close()">Cancel</button></form></dialog>
+    <div class="metrics"
+         style="border-block:1px solid var(--line);
+                margin-top:16px;
+                gap:6vw">
+        <div><span class="eyebrow">Paid sales</span><strong class="accent">PKR {{ sales }}</strong></div>
+        <div><span class="eyebrow">On hold</span><strong>{{ held }}</strong></div>
+        <div><span class="eyebrow">Paid orders</span><strong>{{ paid }}</strong></div>
+    </div>
+    <div class="grid">
+        <div>
+            <h2>Recent orders</h2>
+            {% for o in orders %}
+                <section style="margin-bottom:12px;padding:18px">
+                    <div class="split">
+                        <div>
+                            <small>#{{ o.id|stringformat:"s"|slice:":8" }} · {{ o.stock.warehouse.name }}</small>
+                            <h2 style="margin:4px 0">{{ o.stock.product.name }} × {{ o.quantity }}</h2></div><div style="text-align:right"><strong>PKR {{ o.total }}</strong><div class="{% if o.state == 'held' %}warn{% else %}accent{% endif %}">{{ o.state|capfirst }}</div></div></div>
+                    <div class="split"><small>{% if o.state == "held" %}Hold until {{ o.expires|date:"H:i" }} UTC{% else %}{{ o.created|date:"M j · H:i" }} UTC{% endif %}</small>
+                        <div class="row">{% if o.state == "paid" %}<a href="/api/orders/{{ o.id }}/receipt/">Receipt</a>{% endif %}
+                        {% if user.is_staff %}{% if o.state == "held" %}<form data-url="/api/orders/{{ o.id }}/settle/"><button class="primary">Mark paid</button><p role="alert"></p></form>{% elif o.state == "paid" %}<details><summary>Refund</summary><form data-url="/api/orders/{{ o.id }}/refund/"><button>Confirm refund</button><p role="alert"></p></form></details>{% endif %}{% endif %}</div></div></section>{% empty %}No orders yet. Reserve stock to begin.{% endfor %}</div>
+                    <section style="align-self:start"><h2>Available stock</h2><form><select aria-label="Warehouse"
+                                                                                            name="warehouse"
+                                                                                            onchange="this.form.submit()"
+                                                                                            style="width:100%;
+                                                                                                   margin-bottom:16px"><option value="">All locations</option>{% for w in warehouses %}<option value="{{ w.id }}"
+                                                                                                                                                                                               {% if selected == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>{% endfor %}</select></form>
+                        {% for s in stock %}<div class="entry"><div class="split"><b>{{ s.product.name }}</b><strong class="{% if s.available < 6 %}warn{% endif %}">{{ s.available }}</strong></div><div class="split"><small>{{ s.warehouse.name }}</small><small>PKR {{ s.product.price }}</small></div></div>{% empty %}Add products in Django admin.{% endfor %}</section></div>{% endblock %}
